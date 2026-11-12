@@ -10,6 +10,11 @@
 !/PROJECT-MAP.md
 !/GigaNexusAIPlan/
 !/BackToNas/
+!/Get-NetOpsClickHouseCapacity.ps1
+!/get_clickhouse_capacity.py
+
+# Excel 報告不入版本庫
+*.xlsx
 
 # CodeGraph 本機索引
 .codegraph/
