@@ -28,6 +28,7 @@ GigaNexus 是公司地端的單一入口平台:員工與系統的流量都經 **
 - 建圖:Claude Code 執行 `/graphify`。程式碼用語法解析,不花 token;文件(`.md` 等)由 AI 閱讀,會花 token。
 - 自動更新:`graphify hook install` 裝的 git hook 只裝在本機 `.git/hooks/`,commit / 切換分支後在背景**只重建程式碼部分**(紀錄在 `~/.cache/graphify-rebuild.log`)。改了文件要手動執行 `/graphify --update`。安裝時若 `.gitattributes` 多出 `graphify-out/graph.json merge=graphify`,刪掉那一行再提交(`graph.json` 不進版控,這行沒有作用)。
 - 跨文件概念合併:文件節點以來源檔案區分,同一件事寫在兩份文件會變成兩個節點。工作區根目錄的 `graphify-out/merge_concepts.py` 補上這些連結;執行 `--update` 後要重跑它,再執行 `graphify cluster-only .` 重新分群。
+- 文件封存:完成的一次性文件與已完成 / 取消的計畫搬到 `docs/archive/`,graphify 不讀(規則見 `giga-api-gateway-bff/AGENT.md` §10.7.0);本 repo 的封存位置是 `GigaNexusAIPlan/docs/archive/`。
 
 ## 3. 專案導航
 
@@ -37,7 +38,7 @@ GigaNexus 是公司地端的單一入口平台:員工與系統的流量都經 **
 | `giga-Portal/` | 員工入口網(`/`,含 `/login`);應用切換起點。前端框架已上測試區(2026-10-12),下一階段 portal-api | `AGENT.md`、`docs/HANDOFF.md`、`docs/PROJECT-MAP.md` |
 | `GigaItApp/` | IT 管理系統(`/it/`);應用 / 選單 / Tab / 按鈕權限設定、端點管理 | `AGENT.md`、`docs/PROJECT-MAP.md` |
 | `RustIt/` | Windows 端點資產蒐集與控管:`RustAgent/`(Rust:Agent、托盤)、`ItAgentBack/`(Node.js:Endpoint Server,測試區 2026-10-07 起運作) | `AGENT.md`、`docs/PROJECT-MAP.md`、`docs/INTEGRATION-PLAN.md` |
-| `giga-observe/` | 觀測服務(W9,測試區已上線):API / Nginx / 前端監控的資料後端,由 DevOpsDiagram 複製;畫面在 GigaItApp | `AGENT.md`、`giga-api-gateway-bff/docs/MONITORING-PLAN.md` |
+| `giga-observe/` | 觀測服務(W9,測試區已上線):API / Nginx / 前端監控的資料後端,由 DevOpsDiagram 複製;畫面在 GigaItApp | `AGENT.md`、`giga-api-gateway-bff/docs/archive/MONITORING-PLAN.md` |
 | `giga-file-service/` | 附件服務(W11,2026-10-08 測試區上線:F1 檔案 API、F2 NAS 備份、F6 BPM 附件 191 / 190;F4 / F7 規劃):`file-api` :51272,UUID 上傳 / 下載、WSL + NAS 備份、BPM 附件唯讀、舊系統對照與舊格式相容層;畫面在 GigaItApp「Gateway 管理 › 檔案管理」 | `AGENT.md`、`docs/HANDOFF.md`、`docs/PRD.md`、`docs/PROJECT-MAP.md` |
 | `NetOps/` | 資訊網通管理系統:PA-560 防火牆 log、即時監控戰情室、AD 事件、網通知識庫、AI 分析與問答。舊版部署於 IIS;接入 Gateway(`/netops/`、`netops-api` :51292,W12)已上測試區。規劃中:AI 搬進新版(直連 AI 主機)、PA 即時監控(pan-os-python + Redis);不寫資料庫 | `AGENT.md`、`docs/ARCHITECTURE.md`、`docs/IMPL-PLAN.md`、`docs/PROJECT-MAP.md` |
 | `giga-MES/` | 製造執行系統(規劃中,2026-11-25 建立):舊 `wei_web` 儲能膠 MES 轉移,行為照抄、資料表重建並轉移舊資料;`/mes/`、`mes-api` :51210、獨立資料庫 `giganexus_mes`(schema `mes`)。舊系統程式在工作區上一層 `../wei_web/`(只讀) | `AGENT.md`、`docs/MIGRATION-PLAN.md`、`docs/HANDOFF.md` |
@@ -45,7 +46,7 @@ GigaNexus 是公司地端的單一入口平台:員工與系統的流量都經 **
 | `hello-world/` | 驗證公司 GitLab CI/CD 的範例 | `README.md` |
 
 - 某個資料夾不在你的工作區(沒有 clone)時,明確說明「未讀取」,不要猜內容。
-- **AI 中控台計畫已取消**(2026-11-04):各系統沿用原本專案的 AI 功能,直接呼叫 AI 主機(§5);[`AI-CONSOLE-PRD.md`](GigaNexusAIPlan/docs/AI-CONSOLE-PRD.md) 只留作紀錄。
+- **AI 中控台計畫已取消**(2026-11-04):各系統沿用原本專案的 AI 功能,直接呼叫 AI 主機(§5);[`AI-CONSOLE-PRD.md`](GigaNexusAIPlan/docs/archive/AI-CONSOLE-PRD.md) 只留作紀錄。
 - 規劃中的元件(Rust Watchdog、托盤;各業務系統)記錄在 `workspace.json`,`status` 為 `planned`;RustIt `ItAgentBack`(endpoint-server)於 2026-10-07 改為 `active`。
 - **時程以 NexusPlan 甘特圖為準**(`GigaNexusAIPlan`,`npm run serve` → http://localhost:5190);各專案文件不另列日期,只記錄狀態。
 
