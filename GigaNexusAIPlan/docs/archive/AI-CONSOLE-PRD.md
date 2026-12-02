@@ -1,6 +1,6 @@
 # AI 中控台 PRD(草案)
 
-> **狀態:已取消(2026-11-04)。** 使用者決定不另建 AI 中控台;各系統沿用原本專案的 AI 功能,直接呼叫 AI 主機(工作區 `AGENT.md` §5)。NetOps 的做法見 `NetOps/docs/PA-LIVE-PLAN.md` §6。本文件只保留作為紀錄,不再維護。
+> **狀態:已取消(2026-11-04)。** 使用者決定不另建 AI 中控台;各系統沿用原本專案的 AI 功能,直接呼叫 AI 主機(工作區 `AGENT.md` §5)。NetOps 的做法見 `NetOps/docs/archive/PA-LIVE-PLAN.md` §6。本文件只保留作為紀錄,不再維護。
 
 ---
 
