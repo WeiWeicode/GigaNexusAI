@@ -12,7 +12,7 @@ GigaNexus 是公司地端的單一入口平台:員工與系統的流量都經 **
 
 | 想知道 | 看哪裡 |
 | --- | --- |
-| 某段程式在哪裡、誰呼叫它、文件和程式怎麼對應 | **先用 graphify**(repo 根目錄有 `graphify-out/graph.json` 時;Claude Code 用 `/graphify query "<問題>"`,或先看 `graphify-out/GRAPH_REPORT.md`);沒有圖或找不到,再看該專案的 `docs/PROJECT-MAP.md`(`giga-api-gateway-bff/AGENT.md` §10.7) |
+| 某段程式在哪裡、誰呼叫它、改了會影響什麼 | **先用 CodeGraph**(各 repo 根目錄有 `.codegraph/` 時;Claude Code 用 MCP `codegraph_explore`,其他人執行 `codegraph explore "<問題>"`);找不到再看該專案的 `docs/PROJECT-MAP.md`(`giga-api-gateway-bff/AGENT.md` §10.7) |
 | 有哪些專案、彼此怎麼連 | [`GigaNexusAIPlan/architecture/workspace.json`](GigaNexusAIPlan/architecture/workspace.json) |
 | 某個專案內部的模組、分層、請求流向與資料庫 | [`GigaNexusAIPlan/architecture/projects/`](GigaNexusAIPlan/architecture/projects/)`<專案>.json`(目前:`giga-api-gateway-bff`) |
 | 程式碼怎麼部署到測試區 / 正式區(GitLab CI/CD、合併與手動上架規則、各專案現況) | [`GigaNexusAIPlan/architecture/deployment.json`](GigaNexusAIPlan/architecture/deployment.json);圖在架構圖網站左側「部署流程(CI/CD)」 |
@@ -22,13 +22,9 @@ GigaNexus 是公司地端的單一入口平台:員工與系統的流量都經 **
 
 架構資料是純 JSON,**不進資料庫**;AI 直接讀檔即可,不必啟動任何服務。
 
-**graphify 知識圖**(2026-12-02 起取代 CodeGraph;CodeGraph 已停用,`.codegraph/` 可刪除):
+**文件封存**:完成的一次性文件(測試 / 驗收報告、審查紀錄、給 Gemini 的提示詞與交接)與已完成 / 取消 / 被取代的計畫,搬到各 repo 的 `docs/archive/`(規則見 `giga-api-gateway-bff/AGENT.md` §10.7.0);本 repo 的封存位置是 `GigaNexusAIPlan/docs/archive/`。
 
-- 產出放在各 repo 的 `graphify-out/`(`graph.html` 互動圖、`GRAPH_REPORT.md` 報告、`graph.json`),**只在本機、不進版控**;要不要替某個 repo 建圖由需求方決定。
-- 建圖:Claude Code 執行 `/graphify`。程式碼用語法解析,不花 token;文件(`.md` 等)由 AI 閱讀,會花 token。
-- 自動更新:`graphify hook install` 裝的 git hook 只裝在本機 `.git/hooks/`,commit / 切換分支後在背景**只重建程式碼部分**(紀錄在 `~/.cache/graphify-rebuild.log`)。改了文件要手動執行 `/graphify --update`。安裝時若 `.gitattributes` 多出 `graphify-out/graph.json merge=graphify`,刪掉那一行再提交(`graph.json` 不進版控,這行沒有作用)。
-- 跨文件概念合併:文件節點以來源檔案區分,同一件事寫在兩份文件會變成兩個節點。工作區根目錄的 `graphify-out/merge_concepts.py` 補上這些連結;執行 `--update` 後要重跑它,再執行 `graphify cluster-only .` 重新分群。
-- 文件封存:完成的一次性文件與已完成 / 取消的計畫搬到 `docs/archive/`,graphify 不讀(規則見 `giga-api-gateway-bff/AGENT.md` §10.7.0);本 repo 的封存位置是 `GigaNexusAIPlan/docs/archive/`。
+**graphify 知識圖只用在 NetOps**(專案大、文件多,用法見 `NetOps/AGENT.md`);其他專案以 AGENT.md + PROJECT-MAP.md + CodeGraph 為準。
 
 ## 3. 專案導航
 
@@ -57,7 +53,7 @@ GigaNexus 是公司地端的單一入口平台:員工與系統的流量都經 **
 3. **找別的系統的 API 先查 BFF 路由表**,不直接連對方主機或資料庫(§10.4)。
 4. **架構有變就更新架構資料**:新增專案 / 關係、模組搬移、資料表變更後,同步修改 `GigaNexusAIPlan/architecture/*.json`,並執行 `npm run arch:check`(在 `GigaNexusAIPlan/`)。
 5. **AI 分工**:Claude 與 Gemini 都可規劃與寫程式,不限工作類型;由需求方視需要指定另一方審查,敏感變更(CI/CD、容器與部署、資料庫、權限設定)合併前必須有另一方的審查紀錄(見 §7)。
-6. **找程式碼先用 graphify**(有 `graphify-out/` 時):找不到再看各專案的 `docs/PROJECT-MAP.md`(見 §2)。
+6. **找程式碼先用 CodeGraph**:找不到再看各專案的 `docs/PROJECT-MAP.md`(見 §2)。
 7. **Claude 子代理**:Claude 開工前確認 `~/.claude/agents/` 有 6 個子代理,缺少時先詢問使用者是否建立(見 §8)。
 8. **Git 分支與推送**:開發在 `feature/*` 等工作分支;`develop`(測試區)/ `main`(正式區)只透過 GitLab Merge Request 由 Maintainer 合併,AI 不得推送 `develop` / `main`、不得 force push(`giga-api-gateway-bff/AGENT.md` §10.10)。同仁第一次設定與流程見 [`BackToNas/同仁開發指南.md`](BackToNas/同仁開發指南.md)。
 9. **多人協作**:開發新功能前先拉取最新程式碼再建分支;合併遇到衝突時 AI 先停下,列出影響的功能與邏輯,由開發者告知專案擁有者討論後再處理(見 §9)。
