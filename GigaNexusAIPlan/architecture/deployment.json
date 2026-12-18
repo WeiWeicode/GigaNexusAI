@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-16",
+  "updated": "2026-12-18",
   "title": "程式碼部署流程(GitLab → 測試區 / 正式區)",
   "summary": "程式碼從工程師的工作分支推到公司 GitLab(主機 1),經 Merge Request 合併到 develop 後由主機 2 的 Runner 自動部署測試區;測試區驗收通過,再經 MR 合併到 main,由 Maintainer 在 GitLab 手動按下 deploy-prod,主機 3 的 Protected Runner 拉取同一個 commit SHA 的映像檔上架正式區。",
   "sources": [
@@ -536,7 +536,7 @@
         "state": "none",
         "text": "尚未設定 deploy-prod;正式區 gw_www 的 portal 是舊版"
       },
-      "notes": "比照 GigaItApp 新增 build-prod / deploy-prod / rbac-prod"
+      "notes": "2026-12-18 起停止實作(入口網改架在其他平台,由其他工程師負責),不再規劃 deploy-prod;測試區維持現況"
     },
     {
       "id": "NetOps",

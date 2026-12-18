@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-25",
+  "updated": "2026-12-18",
   "title": "GigaNexus 全專案架構",
   "summary": "地端單一入口平台:所有瀏覽器與系統對系統流量經 giga-api-gateway-bff(Nginx + BFF)進入,由 BFF 統一登入、RBAC 與動態路由;端點電腦經 :9443 mTLS 通道連 Endpoint Server。",
   "sources": [
@@ -44,15 +44,15 @@
     {
       "id": "giga-Portal",
       "name": "giga-Portal",
-      "label": "員工入口網",
+      "label": "員工入口網(停止實作)",
       "category": "app",
       "kind": "repo",
       "status": "active",
       "repo": "giga-Portal",
       "detail": null,
-      "summary": "員工單一登入頁(/login)、首頁、個人服務、簽核、公告;應用切換(GAppSwitcher)起點。portal-api(51271)規劃完成(PORTAL-API-PLAN v0.3):人事 / TIPTOP 來源顯示「系統轉移中」;測試區讀寫 giganexus_gw_test 的舊庫複本 src_*、新表放 schema portal;2027-01 與舊系統並行,正式區直接讀寫 220 原庫;BPM 唯讀直讀 NaNa。",
+      "summary": "2026-12-18 起停止實作:員工入口網改架在其他平台,由其他工程師負責;本專案改以內部資安、資訊為主要開發方向。測試區現況維持:單一登入頁(/login)、首頁與選單框架、應用切換(GAppSwitcher)起點;portal-api(51271)P0~P2-1 已驗收(讀寫 giganexus_gw_test 的 schema portal 與舊庫複本 src_*、BPM 唯讀直讀 NaNa),P2-2a~P7 留在工作分支未合併;原訂 2027-01 正式區並行不再進行。",
       "tech": ["Vue 3", "Vite", "TypeScript"],
-      "endpoints": ["/(含 /login、/register、/reset-password)", "portal-api :51271 → /api/portal/*(規劃)"],
+      "endpoints": ["/(含 /login、/register、/reset-password)", "portal-api :51271 → /api/portal/*(測試區,停止實作)"],
       "docs": ["giga-Portal/AGENT.md", "giga-Portal/docs/PROJECT-MAP.md", "giga-Portal/docs/ARCHITECTURE.md", "giga-Portal/docs/PORTAL-API-PLAN.md", "giga-Portal/docs/DATABASE-MAP.md"]
     },
     {
@@ -471,9 +471,9 @@
     { "from": "GigaItApp", "to": "giga-api-gateway-bff", "type": "api", "label": "架構觀測頁:經 BFF 路由讀 giga-observe Query / SSE(observe.data.read)", "status": "active" },
     { "from": "giga-api-gateway-bff", "to": "giga-Portal", "type": "proxy", "label": "Nginx 託管 SPA /", "status": "active" },
     { "from": "giga-Portal", "to": "giga-api-gateway-bff", "type": "api", "label": "/api/auth/*、/api/auth/me(menus:選單目錄 / 名稱以 BFF 為準)、/api/notify/* 與 /ws/notify?app=portal(通知與公告)、/api/telemetry/web(portal-web 健康度)、/api/portal/*", "status": "active" },
-    { "from": "giga-Portal", "to": "sql-gw", "type": "data", "label": "portal-api:schema portal(新表)+ 測試區舊庫複本 src_*(自有帳號 portal_app)", "status": "planned" },
-    { "from": "giga-Portal", "to": "portalsolar", "type": "data", "label": "portal-api 正式區並行讀寫 PortalSolar / LOS / Budget / Safety 原表(2027-01)", "status": "planned" },
-    { "from": "giga-Portal", "to": "bpm", "type": "readonly", "label": "portal-api:NaNa 待簽核 / 簽核資訊(唯讀帳號 portal_bpm_ro;191 / 190)", "status": "planned" },
+    { "from": "giga-Portal", "to": "sql-gw", "type": "data", "label": "(停止實作)portal-api:schema portal(新表)+ 測試區舊庫複本 src_*(自有帳號 portal_app;只在測試區)", "status": "planned" },
+    { "from": "giga-Portal", "to": "portalsolar", "type": "data", "label": "(停止實作)portal-api 正式區並行讀寫 PortalSolar / LOS / Budget / Safety 原表", "status": "planned" },
+    { "from": "giga-Portal", "to": "bpm", "type": "readonly", "label": "(停止實作)portal-api:NaNa 待簽核 / 簽核資訊(唯讀帳號 portal_bpm_ro;只在測試區 191)", "status": "planned" },
     { "from": "giga-Portal", "to": "giga-api-gateway-bff", "type": "package", "label": "@giganexus/web-kit(GitLab npm Registry)", "status": "active" },
     { "from": "giga-api-gateway-bff", "to": "GigaItApp", "type": "proxy", "label": "託管 /it/;/it/api/* 直轉 itapp-api(v0.7 改經 BFF)", "status": "active" },
     { "from": "GigaItApp", "to": "giga-api-gateway-bff", "type": "api", "label": "/api/admin/*(服務帳號)、/api/endpoint/*(電腦清單、指令、指令紀錄、日誌下載)", "status": "active" },
@@ -493,7 +493,7 @@
     { "from": "RustIt", "to": "giga-api-gateway-bff", "type": "mtls", "label": "Agent :9443 mTLS HTTPS / WebSocket(心跳 / 資產上報 / 離線補傳;指令與日誌附檔上傳)", "status": "active" },
     { "from": "agent-watchdog", "to": "giga-api-gateway-bff", "type": "mtls", "label": ":9443 Watchdog 上報(POST /agent/v1/watchdog/report)", "status": "active" },
     { "from": "agent-watchdog", "to": "RustIt", "type": "api", "label": "本機具名管道 get_status 看守 Agent(互相看守);升級時 prepare_shutdown / replace_watchdog", "status": "active" },
-    { "from": "rustit-desktop", "to": "giga-Portal", "type": "nav", "label": "嵌入入口網 / 報修 / 公告", "status": "planned" },
+    { "from": "rustit-desktop", "to": "giga-Portal", "type": "nav", "label": "嵌入入口網 / 報修 / 公告(入口網改架其他平台,串接方式待定)", "status": "planned" },
     { "from": "rustit-desktop", "to": "giga-api-gateway-bff", "type": "api", "label": ":443 使用者登入、/ws/notify 公告通知", "status": "planned" },
     { "from": "rustit-desktop", "to": "RustIt", "type": "api", "label": "唯讀管道讀 Agent 狀態、接收提示", "status": "planned" },
     { "from": "giga-api-gateway-bff", "to": "sql-gw", "type": "data", "label": "Drizzle 讀寫(不加密)", "status": "active" },
